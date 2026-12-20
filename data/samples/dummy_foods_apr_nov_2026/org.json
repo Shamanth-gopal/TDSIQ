@@ -1,0 +1,12 @@
+{
+  "org_id": "dummyfoods",
+  "name": "Dummy Foods Pvt Ltd (synthetic)",
+  "tan": "PNED04567K",
+  "deductor_type": "Company",
+  "turnover_above_10cr": true,
+  "period_start": "2026-04-01",
+  "period_end": "2026-11-30",
+  "settings": {
+    "interest_cutoff": "2026-11-30"
+  }
+}

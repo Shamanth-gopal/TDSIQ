@@ -1,0 +1,20 @@
+Expense Head,TDS Nature
+Freight Outward,contract
+Freight Inward,transport
+Housekeeping,contract
+Advertisement,contract
+Marketing Events,contract
+Professional Fees,professional
+Legal Fees,professional
+IT Support,technical
+Consultancy,professional
+Design Charges,contract
+Rent - Office,rent_building
+Equipment Hire,rent_machinery
+Commission,commission
+Purchases - Raw Material,goods
+Purchases - Packing Material,goods
+Repairs - Electrical,contract
+Interest on ICD,interest
+Security Charges,contract
+Photography,contract

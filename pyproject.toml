@@ -1,0 +1,27 @@
+[project]
+name = "tdsiq"
+version = "0.1.0"
+description = "TDSIQ — Intelligent TDS Reconciliation: three-way reconciliation of TDS as per law, books and filed statements"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shamanth Gopal" }]
+dependencies = ["pandas>=2.1", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40", "altair>=5"]
+dev = ["pytest>=8", "streamlit>=1.40", "altair>=5"]
+
+[project.scripts]
+tdsiq = "tdsiq.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tdsiq", "tdsiq.readers", "tdsiq.rules"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

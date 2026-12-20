@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.egg-info/
+build/
+dist/
+# never commit real registers or TDS statements — synthetic samples only
+/data/real/
+/data/private/
+*.real.xlsx
+tdsiq_reconciliation*.xlsx
+TDSIQ_*.xlsx
+.tdsiq_store/
+.DS_Store
