@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — common purchase register template
+- New `templates/purchase_register_template.xlsx`, shared with GSTIQ: one layout carrying the GST and TDS fields, with Instructions and a worked Example. Downloadable from the app's sidebar; guide in `docs/purchase-register-template.md`.
+- The register reader takes the template's column names (Purchase Ledger, Gross Total, TDS Payment Code, IGST/CGST/SGST), combines multi-line vouchers into one bill, and skips supplier credit notes with a note.
+- 3 new tests (39 in all).
+
 ## 0.1.0 — first release (rules 2026.12-r1)
 
 Three-way TDS reconciliation engine, Streamlit demo, command line, two synthetic organisations with answer keys and 36 tests.

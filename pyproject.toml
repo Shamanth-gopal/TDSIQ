@@ -1,6 +1,6 @@
 [project]
 name = "tdsiq"
-version = "0.1.0"
+version = "0.1.1"
 description = "TDSIQ — Intelligent TDS Reconciliation: three-way reconciliation of TDS as per law, books and filed statements"
 readme = "README.md"
 requires-python = ">=3.10"

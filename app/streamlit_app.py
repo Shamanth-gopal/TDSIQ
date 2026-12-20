@@ -47,6 +47,11 @@ samples = {Organisation.load(p.parent).name: p.parent for p in sorted(SAMPLES.gl
 with st.sidebar:
     st.markdown("## TDSIQ")
     st.caption("Intelligent TDS Reconciliation · law vs books vs filed statements")
+    _tpl = ROOT / "templates" / "purchase_register_template.xlsx"
+    if _tpl.exists():
+        st.download_button("Purchase register template (.xlsx)", _tpl.read_bytes(), file_name="purchase_register_template.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch",
+                           help="One layout for GSTIQ and TDSIQ: fill it from your books, then upload it here.")
     choice = st.radio("Organisation", list(samples) + ["Your own files (upload)"], index=0)
     uploaded = choice.endswith("(upload)")
     if not uploaded:
@@ -58,7 +63,7 @@ with st.sidebar:
     else:
         name = st.text_input("Organisation name", "My organisation")
         tan = st.text_input("TAN", "").strip().upper()
-        b_up = st.file_uploader("Purchase register with TDS as per books", type=["xlsx", "csv"])
+        b_up = st.file_uploader("Purchase register with TDS as per books (template layout)", type=["xlsx", "csv"])
         c_up = st.file_uploader("TDS console extract (statements and challans)", type=["xlsx"])
         vm_up = st.file_uploader("Vendor master", type=["csv", "xlsx"])
         lm_up = st.file_uploader("Ledger master (optional: expense head → TDS nature)", type=["csv", "xlsx"])

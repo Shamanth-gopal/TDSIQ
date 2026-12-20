@@ -4,9 +4,9 @@
 
 **Three-way TDS reconciliation for Indian companies: TDS as per law (recomputed from the purchase register), TDS as per books, and TDS as per the filed quarterly statements and challans.**
 
-![tests](https://img.shields.io/badge/tests-36%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-914%2F914-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-39%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-914%2F914-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
-[Run the demo](#run-the-demo) · [Rulebook](docs/rules.md) · [Architecture](docs/architecture.md) · [Test data](docs/test-data.md) · [Agent prompt](docs/agent-prompt.md)
+[Run the demo](#run-the-demo) · [Rulebook](docs/rules.md) · [Architecture](docs/architecture.md) · [Test data](docs/test-data.md) · [Agent prompt](docs/agent-prompt.md) · [Register template](docs/purchase-register-template.md)
 
 </div>
 
@@ -51,6 +51,10 @@ TDSIQ came out of testing an LLM agent on the same task. The Nimbus dataset is t
 | **Challans, interest and unused balances** | **Assumptions and data notes, stated** |
 | ![challans](docs/screenshots/challans.png) | ![assumptions](docs/screenshots/assumptions.png) |
 
+## Purchase register template
+
+GSTIQ and TDSIQ share **one purchase register layout**, so the same export from your books can be reconciled by either tool. Download it from the demo's sidebar or use [`templates/purchase_register_template.xlsx`](templates/purchase_register_template.xlsx). It has an Instructions sheet, an empty Purchase Register sheet with dropdowns, and a worked Example. The column-by-column guide is in [docs/purchase-register-template.md](docs/purchase-register-template.md).
+
 ## Run the demo
 
 ```bash
@@ -60,7 +64,7 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-Pick one of the two synthetic organisations, or upload your own purchase register with TDS as per books, TDS console extract and vendor master. To host it for free, deploy the repository on [Streamlit Community Cloud](https://streamlit.io/cloud) with `app/streamlit_app.py` as the entry point.
+Pick one of the two synthetic organisations, or upload your own purchase register (in the template layout) with TDS as per books, TDS console extract and vendor master. To host it for free, deploy the repository on [Streamlit Community Cloud](https://streamlit.io/cloud) with `app/streamlit_app.py` as the entry point.
 
 ### Command line
 
@@ -111,14 +115,15 @@ tdsiq/                 engine (no UI dependency)
   evaluation.py        scoring against answer keys
 app/streamlit_app.py   interactive demo
 data/samples/          two synthetic organisations with answer keys
+templates/             common purchase register template (shared with GSTIQ)
 tools/synthetic_data/  generator for the test sets
-tests/                 36 tests
+tests/                 39 tests
 docs/                  rulebook, architecture, test data, agent prompt
 ```
 
 ## Limitations
 
-TDSIQ is a screening tool, not a legal opinion. Rules are versioned (`2026.12-r1`) and follow the Income-tax Act, 2025 (Section 393) for Tax Year 2026-27. Payment codes follow published rate charts and must be checked against the notified codes. Interest is indicative. It covers non-salary resident TDS. Salary, non-resident payments (Form 15CA/CB), TCS, credit notes and advance payments are not handled yet. All data here is synthetic.
+TDSIQ is a screening tool, not a legal opinion. Rules are versioned (`2026.12-r1`) and follow the Income-tax Act, 2025 (Section 393) for Tax Year 2026-27. Payment codes follow published rate charts and must be checked against the notified codes. Interest is indicative. It covers non-salary resident TDS. Salary, non-resident payments (Form 15CA/CB), TCS, credit notes and advance payments are not handled yet; supplier credit notes in the register are skipped and listed. All data here is synthetic.
 
 ## Roadmap
 

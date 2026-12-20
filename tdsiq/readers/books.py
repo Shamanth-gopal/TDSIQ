@@ -17,13 +17,15 @@ ALIASES = {
     "vendor_code": ["vendorcode", "partycode", "suppliercode"],
     "vendor_name": ["vendorname", "partyname", "suppliername", "vendor", "party"],
     "pan": ["pan", "vendorpan", "panno", "partypan"],
-    "expense_head": ["expensehead", "ledger", "expenseledger", "glaccount", "account"],
+    "voucher_type": ["vouchertype", "vchtype"],
+    "expense_head": ["expensehead", "purchaseledger", "ledger", "expenseledger", "glaccount", "account"],
     "nature": ["natureofexpense", "narration", "description", "nature", "particulars"],
     "taxable": ["taxablevalue", "assessablevalue", "taxableamount", "basicamount", "amountbeforetax"],
     "gst": ["gstamount", "totalgst", "gst", "taxamount"],
-    "total": ["invoicetotal", "grossamount", "totalamount", "invoicevalue"],
+    "total": ["invoicetotal", "grosstotal", "grossamount", "totalamount", "invoicevalue"],
+    "igst": ["igst", "integratedtax"], "cgst": ["cgst", "centraltax"], "sgst": ["sgst", "sgstutgst", "utgst"], "cess": ["cess"],
     "bk_section": ["tdssectionbooks", "tdssection", "section"],
-    "bk_code": ["paymentcodebooks", "paymentcode", "tdscode"],
+    "bk_code": ["paymentcodebooks", "tdspaymentcode", "paymentcode", "tdscode"],
     "bk_rate": ["tdsratebooks", "tdsrate", "rate"],
     "bk_base": ["tdsbasebooks", "tdsbase", "tdsassessablevalue"],
     "bk_tds": ["tdsamountbooks", "tdsamount", "tdsdeducted", "tds"],
@@ -94,6 +96,12 @@ def read_books(path) -> tuple[pd.DataFrame, IngestReport]:
                     work[c] = v
                     recomputed += 1
         rec = {k: work[cols[k]] if cols[k] < len(work) else None for k in cols}
+        vtype = str(rec.get("voucher_type") or "").lower()
+        if "debit note" in vtype or "credit note" in vtype or to_num(rec.get("taxable")) < 0:
+            rep.skipped.append((i + 1, "supplier credit note (TDS on credit notes is not handled yet)"))
+            continue
+        if "gst" not in cols and any(k in cols for k in ("igst", "cgst", "sgst")):
+            rec["gst"] = sum(to_num(rec.get(k)) for k in ("igst", "cgst", "sgst", "cess"))
         out.append({
             "doc_no": str(doc).strip(), "posting_date": to_date(rec.get("posting_date")),
             "invoice_no": str(rec.get("invoice_no") or "").strip(), "invoice_date": to_date(rec.get("invoice_date")),
@@ -108,6 +116,13 @@ def read_books(path) -> tuple[pd.DataFrame, IngestReport]:
     if recomputed:
         rep.notes.append(f"{recomputed} formula cells had no saved value and were recomputed from their formulas.")
     df = pd.DataFrame(out)
+    if len(df) and df["doc_no"].duplicated().any():
+        multi = df["doc_no"][df["doc_no"].duplicated()].nunique()
+        first = lambda s: next((x for x in s if x not in ("", 0, 0.0, None)), s.iloc[0])  # noqa: E731
+        agg = {c: "sum" for c in ("taxable", "gst", "total", "bk_base", "bk_tds")}
+        agg.update({c: first for c in df.columns if c not in agg and c != "doc_no"})
+        df = df.groupby("doc_no", sort=False, as_index=False).agg(agg)[list(out[0].keys())]
+        rep.notes.append(f"{multi} vouchers had more than one line (for example one per GST rate) and were combined into one bill each.")
     bad_dates = df["posting_date"].isna().sum() if len(df) else 0
     if bad_dates:
         rep.issues.append(f"{bad_dates} rows have no readable posting date.")
