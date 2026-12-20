@@ -49,7 +49,7 @@ def challan_recon(detail: pd.DataFrame, challans: pd.DataFrame, deductees: pd.Da
     bk["y"], bk["m"] = [d.year for d in bk["posting_date"]], [d.month for d in bk["posting_date"]]
     booked = bk.groupby(["y", "m", "bk_code"])["bk_tds"].sum().to_dict()
     ch = challans.copy()
-    ch["ym"] = ch["period"].map(parse_period)
+    ch["ym"] = ch["period"].map(parse_period) if len(ch) else pd.Series(dtype=object)
     rows, exceptions = [], []
     by_key = {}
     for _, c in ch.iterrows():

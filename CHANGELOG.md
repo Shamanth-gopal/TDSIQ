@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — TDS console and vendor master templates
+- New `templates/tds_console_template.xlsx` (statement status, deductee details, challan details) and `templates/vendor_master_template.xlsx`, each with Instructions, dropdowns and a worked example. The three template examples reconcile to "All three agree" together. Guide in `docs/tds-templates.md`; all three templates download from the app's sidebar.
+- Vendor master: lower deduction certificate (number, rate, limit, validity) and transporter declaration now read from their own columns as well as from free text. New optional **TDS Nature** column fixes how a vendor's bills are classified (after the ledger master, before keywords).
+- An empty or partly filled console file no longer breaks a run.
+- 5 new tests (44 in all).
+
 ## 0.1.1 — common purchase register template
 - New `templates/purchase_register_template.xlsx`, shared with GSTIQ: one layout carrying the GST and TDS fields, with Instructions and a worked Example. Downloadable from the app's sidebar; guide in `docs/purchase-register-template.md`.
 - The register reader takes the template's column names (Purchase Ledger, Gross Total, TDS Payment Code, IGST/CGST/SGST), combines multi-line vouchers into one bill, and skips supplier credit notes with a note.

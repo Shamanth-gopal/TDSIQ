@@ -49,7 +49,7 @@ def vendors(*specs):
     for code, pan, entity, notes in specs:
         dd = parse_declarations(notes)
         rows.append(dict(vendor_code=code, vendor_name=code, pan=pan, pan_valid=pan_valid(pan), entity_type=entity, nature="",
-                         notes=notes, ldc=dd.get("ldc"), transporter=dd.get("transporter", False)))
+                         notes=notes, ldc=dd.get("ldc"), transporter=dd.get("transporter", False), tds_nature=""))
     return pd.DataFrame(rows)
 
 

@@ -47,11 +47,17 @@ samples = {Organisation.load(p.parent).name: p.parent for p in sorted(SAMPLES.gl
 with st.sidebar:
     st.markdown("## TDSIQ")
     st.caption("Intelligent TDS Reconciliation · law vs books vs filed statements")
-    _tpl = ROOT / "templates" / "purchase_register_template.xlsx"
-    if _tpl.exists():
-        st.download_button("Purchase register template (.xlsx)", _tpl.read_bytes(), file_name="purchase_register_template.xlsx",
-                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch",
-                           help="One layout for GSTIQ and TDSIQ: fill it from your books, then upload it here.")
+    with st.expander("Input templates"):
+        st.caption("Fill these from your books and the TDS console, then upload them below.")
+        for _f, _label, _help in (
+            ("purchase_register_template.xlsx", "Purchase register", "One layout shared with GSTIQ, with TDS as per books."),
+            ("tds_console_template.xlsx", "TDS console (returns and challans)", "Filed statement rows and challans, as the TDS console shows them."),
+            ("vendor_master_template.xlsx", "Vendor master", "PAN, entity type, certificates and transporter declarations."),
+        ):
+            _tpl = ROOT / "templates" / _f
+            if _tpl.exists():
+                st.download_button(_label, _tpl.read_bytes(), file_name=_f, help=_help, width="stretch", key=f"tpl-{_f}",
+                                   mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     choice = st.radio("Organisation", list(samples) + ["Your own files (upload)"], index=0)
     uploaded = choice.endswith("(upload)")
     if not uploaded:
@@ -64,8 +70,8 @@ with st.sidebar:
         name = st.text_input("Organisation name", "My organisation")
         tan = st.text_input("TAN", "").strip().upper()
         b_up = st.file_uploader("Purchase register with TDS as per books (template layout)", type=["xlsx", "csv"])
-        c_up = st.file_uploader("TDS console extract (statements and challans)", type=["xlsx"])
-        vm_up = st.file_uploader("Vendor master", type=["csv", "xlsx"])
+        c_up = st.file_uploader("TDS console extract (template layout)", type=["xlsx"])
+        vm_up = st.file_uploader("Vendor master (template layout)", type=["csv", "xlsx"])
         lm_up = st.file_uploader("Ledger master (optional: expense head → TDS nature)", type=["csv", "xlsx"])
         org = Organisation(org_id="upload-" + (tan or name).lower().replace(" ", "-"), name=name, tan=tan)
         tmp = Path(tempfile.gettempdir()) / "tdsiq_uploads" / org.org_id

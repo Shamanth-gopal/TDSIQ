@@ -20,9 +20,9 @@ TDSIQ runs four layers. Each one compares against the right source, and each pro
 | Input | Read how | Notes |
 |---|---|---|
 | Purchase register with TDS as per books | The [common template](purchase-register-template.md), or any register: header row found by name, columns mapped from aliases (`Voucher No`, `Bill No`, `Narration`, `TDS Amount`, …). | Lines with the same voucher number are combined into one bill. Supplier credit notes are skipped and listed. Total and blank rows are skipped and listed. Formula cells saved without values (common in ERP exports) are recomputed from their formulas and disclosed. |
-| Vendor master | CSV or XLSX | PAN, entity type, nature of supply, and free-text declarations. A lower deduction certificate (number, rate, limit, validity) and a transporter declaration are read from that text. |
+| Vendor master | The [vendor master template](tds-templates.md), or CSV / XLSX with PAN and name | PAN, entity type, an optional TDS Nature override, a lower deduction certificate (number, rate, limit, validity) and a transporter declaration, from their own columns or from free text. |
 | Ledger master (optional) | CSV or XLSX: `Expense Head`, `TDS Nature` | Overrides the keyword mapping. Natures: `contract`, `transport`, `professional`, `technical`, `rent_building`, `rent_machinery`, `commission`, `goods`, `interest`. |
-| TDS console extract | XLSX tabs found by name: statement status, deductee details, challan details | Quarters marked "Filed" are reconciled; other quarters are checked against law only. |
+| TDS console extract | The [TDS console template](tds-templates.md), or any XLSX with tabs named statement status, deductee details and challan details | Quarters marked "Filed" are reconciled; other quarters are checked against law only. |
 
 ## 2. Layer 1 — TDS as per law
 
@@ -30,7 +30,7 @@ Bills are processed in posting-date order. The posting date is the date of credi
 
 ### Section
 
-The nature of the expense decides the section, not the GL name alone. The ledger master is used first; otherwise keywords in the description and expense head, checked in this order:
+The nature of the expense decides the section, not the GL name alone. The ledger master is used first, then the vendor master's TDS Nature, then keywords in the description and expense head, checked in this order:
 
 | Order | Nature | Example keywords | Section |
 |---|---|---|---|

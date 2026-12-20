@@ -71,7 +71,7 @@ def run(books_path, console_path=None, vendor_master_path=None, ledger_master_pa
         vendors, rep = read_vendor_master(vendor_master_path)
         ingest.append(rep)
     else:
-        vendors = pd.DataFrame(columns=["vendor_code", "vendor_name", "pan", "pan_valid", "entity_type", "nature", "notes", "ldc", "transporter"])
+        vendors = pd.DataFrame(columns=["vendor_code", "vendor_name", "pan", "pan_valid", "entity_type", "nature", "notes", "ldc", "transporter", "tds_nature"])
         assumptions.append("No vendor master: entity type taken from the PAN only; no certificates or transporter declarations applied.")
     ledger = None
     if ledger_master_path:

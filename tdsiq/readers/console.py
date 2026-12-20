@@ -38,6 +38,10 @@ C_ALIASES = {
 }
 
 
+DEDUCTEE_FIELDS = ["quarter", "sr", "challan_sr", "pan", "name", "code", "date", "amount", "rate", "tds", "deposited", "remark", "cert", "src_row"]
+CHALLAN_FIELDS = ["challan_sr", "bsr", "date", "code", "period", "tax", "interest", "consumed", "balance"]
+
+
 def _sheet(wb, hint):
     return next((wb[n] for n in wb.sheetnames if hint in n.lower()), None)
 
@@ -69,7 +73,7 @@ def read_console(path):
     ws = _sheet(wb, "deductee")
     if ws is None:
         rep.issues.append("No deductee details tab found in the TDS console file.")
-        out["deductees"] = pd.DataFrame()
+        out["deductees"] = pd.DataFrame(columns=DEDUCTEE_FIELDS)
     else:
         vals = [list(r) for r in ws.iter_rows(values_only=True)]
         h = find_header(vals, [{"deducteepan", "pan"}, {"tdsdeducted", "taxdeducted"}])
@@ -86,15 +90,17 @@ def read_console(path):
                          "code": code_str(get("code")), "date": to_date(get("date")), "amount": to_num(get("amount")),
                          "rate": to_num(get("rate")), "tds": to_num(get("tds")), "deposited": to_num(get("deposited")),
                          "remark": str(get("remark") or "").strip(), "cert": str(get("cert") or "").strip(), "src_row": i})
-        out["deductees"] = pd.DataFrame(rows)
+        out["deductees"] = pd.DataFrame(rows, columns=DEDUCTEE_FIELDS)
         rep.rows_read = len(rows)
         if not filed:
             filed = sorted(out["deductees"]["quarter"].unique()) if rows else []
+        if not rows:
+            rep.notes.append("The deductee details sheet is empty: no filed statement rows to reconcile.")
     # challans
     ws = _sheet(wb, "challan")
     if ws is None:
         rep.issues.append("No challan details tab found in the TDS console file.")
-        out["challans"] = pd.DataFrame()
+        out["challans"] = pd.DataFrame(columns=CHALLAN_FIELDS)
     else:
         vals = [list(r) for r in ws.iter_rows(values_only=True)]
         h = find_header(vals, [{"challanserialno", "challanno"}, {"tax", "taxamount"}])
@@ -107,6 +113,6 @@ def read_console(path):
             rows.append({"challan_sr": code_str(get("challan_sr")), "bsr": code_str(get("bsr")), "date": to_date(get("date")),
                          "code": code_str(get("code")), "period": str(get("period") or "").strip(), "tax": to_num(get("tax")),
                          "interest": to_num(get("interest")), "consumed": to_num(get("consumed")), "balance": to_num(get("balance"))})
-        out["challans"] = pd.DataFrame(rows)
+        out["challans"] = pd.DataFrame(rows, columns=CHALLAN_FIELDS)
     out["filed_quarters"] = sorted(set(q for q in filed if q))
     return out, rep

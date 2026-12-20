@@ -16,6 +16,13 @@ V_ALIASES = {
     "entity_type": ["entitytype", "deducteetype", "type", "status"],
     "nature": ["natureofsupply", "nature", "service"],
     "notes": ["declarationscertificates", "declarations", "certificates", "remarks", "notes"],
+    "tds_nature": ["tdsnature", "natureofpayment"],
+    "ldc_cert": ["lowerdeductioncertificateno", "ldccertificateno", "certificateno"],
+    "ldc_rate": ["certificaterate", "ldcrate"],
+    "ldc_limit": ["certificatelimit", "ldclimit"],
+    "ldc_from": ["certificatevalidfrom", "ldcvalidfrom"],
+    "ldc_to": ["certificatevalidto", "ldcvalidto"],
+    "transporter": ["transporterdeclaration", "transporter"],
 }
 PAN_RE = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
 
@@ -62,10 +69,18 @@ def read_vendor_master(path) -> tuple[pd.DataFrame, IngestReport]:
             continue
         pan = str(get("pan") or "").strip().upper()
         d = parse_declarations(get("notes"))
+        if get("ldc_cert") or get("ldc_rate"):
+            d["ldc"] = {"cert": str(get("ldc_cert") or "").strip(),
+                        "rate": to_num(get("ldc_rate")) if get("ldc_rate") not in (None, "") else None,
+                        "limit": to_num(get("ldc_limit")) if get("ldc_limit") not in (None, "") else None,
+                        "valid_from": to_date(get("ldc_from")), "valid_to": to_date(get("ldc_to"))}
+        if str(get("transporter") or "").strip().upper().startswith("Y"):
+            d["transporter"] = True
         out.append({"vendor_code": str(get("vendor_code") or "").strip(), "vendor_name": str(get("vendor_name") or "").strip(),
                     "pan": pan, "pan_valid": pan_valid(pan), "entity_type": str(get("entity_type") or "").strip(),
                     "nature": str(get("nature") or "").strip(), "notes": str(get("notes") or "").strip(),
-                    "ldc": d.get("ldc"), "transporter": d.get("transporter", False)})
+                    "ldc": d.get("ldc"), "transporter": d.get("transporter", False),
+                    "tds_nature": str(get("tds_nature") or "").strip().lower().replace(" ", "_")})
     df = pd.DataFrame(out)
     rep.rows_read = len(df)
     for _, v in df.iterrows():

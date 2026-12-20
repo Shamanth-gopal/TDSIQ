@@ -11,7 +11,7 @@ import pandas as pd
 
 from .config import Organisation
 from .readers.masters import pan_valid
-from .rules.sections import CATEGORY_LABEL, SECTIONS, classify_nature, section_for
+from .rules.sections import CATEGORY_ALIASES, CATEGORY_LABEL, SECTIONS, classify_nature, section_for
 
 
 def rnd(x: float) -> int:
@@ -60,6 +60,9 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
         entity = v["entity_type"] if v is not None else ""
         vid = (v["vendor_code"] or v["vendor_name"]) if v is not None else (r["vendor_code"] or r["pan"] or r["vendor_name"])
         cat, src = classify_nature(r["nature"], r["expense_head"], ledger)
+        vnat = v.get("tds_nature", "") if v is not None else ""
+        if vnat and not src.startswith("ledger"):
+            cat, src = CATEGORY_ALIASES.get(vnat, vnat), f"vendor master (TDS Nature: {vnat})"
         key = section_for(cat, pan if pan_ok else "", entity, org.turnover_above_10cr)
         out = dict(vendor_id=vid, vendor_in_master=v is not None, pan_law=pan if pan_ok else "", pan_ok=bool(pan_ok),
                    category=cat or "", class_source=src, law_key=key or "", law_base=0.0, law_rate=0.0, law_tds=0,
