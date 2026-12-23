@@ -24,6 +24,9 @@ from tdsiq.report import write_workbook  # noqa: E402
 
 SAMPLES = ROOT / "data" / "samples"
 st.set_page_config(page_title="TDSIQ — Intelligent TDS Reconciliation", page_icon="📊", layout="wide")
+st.markdown("<style>[data-testid='stMetricValue']{font-size:1.6rem;}"
+            "[data-testid='stMetricLabel'] p{white-space:normal;}"
+            "[data-testid='stMetricDelta']{font-size:0.8rem;}</style>", unsafe_allow_html=True)
 st.markdown("""<style>
 div[data-testid="stMetricValue"] {font-size: 1.4rem;}
 .small {color:#5b6573;font-size:0.86rem}
@@ -119,13 +122,14 @@ for rep in res.ingest:
     for issue in rep.issues:
         st.error(issue)
 
-c = st.columns(6)
+c = st.columns(3)
 c[0].metric("TDS as per law", inr(t["law"]))
-c[1].metric("TDS as per books", inr(t["books"]), inr(t["books"] - t["law"]), delta_color="off")
+c[1].metric("TDS as per books", inr(t["books"]), inr(t["books"] - t["law"]) + " vs law", delta_color="off")
 c[2].metric("Filed statements", inr(t["return"]), inr(t["return"] - t["books_filed"]) + " vs books", delta_color="off")
-c[3].metric("Challans", inr(t["challans"]), inr(t["challans"] - t["books"]) + " vs books", delta_color="off")
-c[4].metric("Short deduction", inr(t["short"]))
-c[5].metric("Interest (indicative)", inr(t["late_interest"] + t["short_deposit_interest"] + t["short_deduction_interest"]))
+c = st.columns(3)
+c[0].metric("Challans", inr(t["challans"]), inr(t["challans"] - t["books"]) + " vs books", delta_color="off")
+c[1].metric("Short deduction", inr(t["short"]))
+c[2].metric("Interest (indicative)", inr(t["late_interest"] + t["short_deposit_interest"] + t["short_deduction_interest"]))
 
 sc = None
 if inputs.get("key") and Path(inputs["key"]).exists():
