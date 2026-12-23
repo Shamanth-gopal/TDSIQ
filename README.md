@@ -26,7 +26,7 @@ TDSIQ recomputes the TDS that the law requires from the purchase register and ve
 
 | | |
 |---|---|
-| **Recomputes TDS as per law** | Section from the nature of the expense (ledger master or keywords), rate from the PAN's entity type, thresholds with a running yearly total per vendor, **catch-up on earlier bills** when a yearly limit is crossed, 194Q only on the excess over ₹50 lakh, lower deduction certificates split at their limit, 20% without a PAN, the transporter exemption, duplicate bills, GST kept out of the base. |
+| **Recomputes TDS as per law** | Section from the nature of the expense (ledger master or keywords), rate from the PAN's entity type, thresholds with a running total per payee (PAN) and financial year (per month for rent), **catch-up on earlier bills** when a yearly limit is crossed, 194Q only on the excess over ₹50 lakh, lower deduction certificates split at their limit, 20% without a PAN, the transporter exemption, duplicate bills, GST kept out of the base. |
 | **Law vs books** | Classifies each difference by cause: entity rate, wrong section, machinery vs building rent, TDS omitted, below threshold, GST in base, catch-up missed, 194Q on the full bill, no-PAN rate, certificate limit exceeded, duplicate. |
 | **Books vs filed statements** | Matches statement rows to the books on PAN, payment code, date and amount (statements carry no invoice number). Finds missing and extra rows, PAN, code and amount errors, and pairs a misdated row across a quarter end as **one** quarter error. |
 | **Books vs challans** | Late and short deposits, unused challan balances linked to the statement row that should have used them, and rows reported against a challan with a different code. Interest is worked out to a cut-off date. |
@@ -125,13 +125,13 @@ app/streamlit_app.py   interactive demo
 data/samples/          two synthetic organisations with answer keys
 templates/             input templates: purchase register (shared with GSTIQ), TDS console, vendor master
 tools/synthetic_data/  generator for the test sets
-tests/                 44 tests
+tests/                 56 tests, incl. random stress datasets
 docs/                  rulebook, architecture, test data, agent prompt
 ```
 
 ## Limitations
 
-TDSIQ is a screening tool, not a legal opinion. Rules are versioned (`2026.12-r1`) and follow the Income-tax Act, 2025 (Section 393) for Tax Year 2026-27. Payment codes follow published rate charts and must be checked against the notified codes. Interest is indicative. It covers non-salary resident TDS. Salary, non-resident payments (Form 15CA/CB), TCS, credit notes and advance payments are not handled yet; supplier credit notes in the register are skipped and listed. All data here is synthetic.
+TDSIQ is a screening tool, not a legal opinion. Rules are versioned (`2026.12-r2`) and follow the Income-tax Act, 2025 (Section 393) for Tax Year 2026-27. Payment codes follow published rate charts and must be checked against the notified codes. Interest is indicative. It covers non-salary resident TDS. Salary, non-resident payments (Form 15CA/CB), TCS, credit notes and advance payments are not handled yet; supplier credit notes in the register are skipped and listed. All data here is synthetic.
 
 ## Roadmap
 

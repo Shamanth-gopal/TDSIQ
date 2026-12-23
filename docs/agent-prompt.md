@@ -26,7 +26,7 @@ reviewer to act on without redoing your work.
 If a formula cell has no saved value, recompute it from its formula and say so.
 
 # LAYER 1 - TDS AS PER LAW (ignore the books TDS columns while doing this)
-Process bills in posting-date order with a running yearly total per vendor and section, starting
+Process bills in posting-date order with a running total per payee (PAN), financial year and section (per month for rent), starting
 at zero on 1 April. Section comes from the nature of the expense; entity type from the 4th
 character of the PAN (P = individual, H = HUF, F = firm/LLP, C = company).
 - 194C contract: 1% individual/HUF, 2% others; Rs 30,000 single bill OR Rs 1,00,000 in the year.

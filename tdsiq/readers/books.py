@@ -15,7 +15,7 @@ ALIASES = {
     "invoice_no": ["invoiceno", "billno", "supplierinvoiceno", "vendorinvoiceno"],
     "invoice_date": ["invoicedate", "billdate", "supplierinvoicedate"],
     "vendor_code": ["vendorcode", "partycode", "suppliercode"],
-    "vendor_name": ["vendorname", "partyname", "suppliername", "vendor", "party"],
+    "vendor_name": ["vendorname", "partyname", "suppliername", "vendor", "party", "particulars"],
     "pan": ["pan", "vendorpan", "panno", "partypan"],
     "voucher_type": ["vouchertype", "vchtype"],
     "expense_head": ["expensehead", "purchaseledger", "ledger", "expenseledger", "glaccount", "account"],

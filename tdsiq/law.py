@@ -1,6 +1,7 @@
 """Layer 1 - TDS as per law, recomputed from the purchase register and vendor master.
 
-Bills are processed in posting-date order with a running yearly total per vendor and section, so
+Bills are processed in posting-date order with a running total per payee (PAN), financial year and
+section (per month for rent), so
 thresholds and the catch-up on earlier bills come out right. Books TDS columns are never read here.
 """
 from __future__ import annotations
@@ -51,6 +52,7 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
     df = books.copy()
     order = df.sort_values(["posting_date", "doc_no"], kind="stable").index
     cum, untaxed, crossed, ldc_used, seen = {}, {}, {}, {}, {}
+    m_cum, m_untaxed, m_crossed = {}, {}, {}
     res = {}
     for idx in order:
         r = df.loc[idx]
@@ -59,6 +61,10 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
         pan_ok = v["pan_valid"] if v is not None else pan_valid(pan)
         entity = v["entity_type"] if v is not None else ""
         vid = (v["vendor_code"] or v["vendor_name"]) if v is not None else (r["vendor_code"] or r["pan"] or r["vendor_name"])
+        # Thresholds are per payee: one PAN booked under several vendor codes is one deductee.
+        agg = pan if pan_ok else vid
+        pdate = r["posting_date"]
+        fy = pdate.year if pdate.month >= 4 else pdate.year - 1     # yearly totals restart on 1 April
         cat, src = classify_nature(r["nature"], r["expense_head"], ledger)
         vnat = v.get("tds_nature", "") if v is not None else ""
         if vnat and not src.startswith("ledger"):
@@ -67,7 +73,7 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
         out = dict(vendor_id=vid, vendor_in_master=v is not None, pan_law=pan if pan_ok else "", pan_ok=bool(pan_ok),
                    category=cat or "", class_source=src, law_key=key or "", law_base=0.0, law_rate=0.0, law_tds=0,
                    is_dup=False, dup_of="", ldc_cert="", note="", transporter=bool(v is not None and v["transporter"]))
-        dkey = (vid, "".join(ch for ch in r["invoice_no"].lower() if ch.isalnum()), r["invoice_date"], round(r["taxable"], 2))
+        dkey = (agg, "".join(ch for ch in r["invoice_no"].lower() if ch.isalnum()), r["invoice_date"], round(r["taxable"], 2))
         if r["invoice_no"] and dkey in seen:
             out.update(is_dup=True, dup_of=seen[dkey], law_key=key or "",
                        note=f"Duplicate of {seen[dkey]}: same vendor, invoice no., invoice date and amount. No TDS; left out of yearly totals.")
@@ -84,7 +90,7 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
             continue
         sec = SECTIONS[key]
         base = 0.0
-        ck = (vid, key if not key.startswith("194C") else "194C")
+        ck = (agg, fy, key if not key.startswith("194C") else "194C")
         prev = cum.get(ck, 0.0)
         cum[ck] = prev + r["taxable"]
         label = CATEGORY_LABEL.get(cat, cat)
@@ -94,11 +100,23 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
             res[idx] = out
             continue
         if sec.monthly_limit:
-            if r["taxable"] > sec.monthly_limit:
+            # Rent threshold is per payee per month: bills for the same month are added together,
+            # and the bill that takes the month above the limit also carries the month's earlier bills.
+            mk = (agg, key, pdate.year, pdate.month)
+            m_cum[mk] = m_cum.get(mk, 0.0) + r["taxable"]
+            if m_crossed.get(mk):
                 base = r["taxable"]
-                out["note"] = f"{sec.old}: {label} of {inr(r['taxable'])} exceeds Rs 50,000 for the month."
+                out["note"] = f"{sec.old}: {label} for the month already above Rs 50,000 - TDS on the full bill."
+            elif m_cum[mk] > sec.monthly_limit:
+                earlier = m_untaxed.get(mk, 0.0)
+                base = r["taxable"] + earlier
+                m_untaxed[mk] = 0.0
+                m_crossed[mk] = True
+                out["note"] = (f"{sec.old}: {label} for the month totals {inr(m_cum[mk])}, above Rs 50,000"
+                               + (f" - includes earlier untaxed bills of {inr(earlier)} for the same month." if earlier else "."))
             else:
-                out["note"] = f"{sec.old}: rent of {inr(r['taxable'])} within Rs 50,000 for the month - no TDS."
+                m_untaxed[mk] = m_untaxed.get(mk, 0.0) + r["taxable"]
+                out["note"] = f"{sec.old}: rent for the month so far {inr(m_cum[mk])}, within Rs 50,000 - no TDS."
         elif sec.excess_over:
             if prev >= sec.excess_over:
                 base = r["taxable"]
@@ -138,16 +156,16 @@ def compute_law(books: pd.DataFrame, vendors: pd.DataFrame, ledger: dict | None,
             vf, vt = ldc.get("valid_from"), ldc.get("valid_to")
             in_validity = (vf is None or r["posting_date"] >= vf) and (vt is None or r["posting_date"] <= vt)
             if in_validity:
-                used = ldc_used.get(vid, 0.0)
+                used = ldc_used.get(agg, 0.0)
                 room = max((ldc.get("limit") or 0) - used, 0.0)
                 at_l = min(room, base)
                 at_n = base - at_l
-                ldc_used[vid] = used + at_l
+                ldc_used[agg] = used + at_l
                 tds = rnd(at_l * ldc["rate"] / 100 + at_n * sec.rate / 100)
                 out["ldc_cert"] = ldc.get("cert", "")
                 if at_n == 0:
                     rate = ldc["rate"]
-                    out["note"] += f" Lower deduction certificate {ldc.get('cert', '')}: {ldc['rate']:g}% (used {inr(ldc_used[vid])} of {inr(ldc.get('limit'))})."
+                    out["note"] += f" Lower deduction certificate {ldc.get('cert', '')}: {ldc['rate']:g}% (used {inr(ldc_used[agg])} of {inr(ldc.get('limit'))})."
                 elif at_l == 0:
                     out["note"] += f" Certificate limit of {inr(ldc.get('limit'))} already used - normal rate {sec.rate:g}%."
                 else:

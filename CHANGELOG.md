@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 — stress review fixes (rules 2026.12-r2)
+- **Rent threshold per month:** the ₹50,000 limit for 194I is now tested on the payee's total rent for the month, not bill by bill. Rent of ₹40,000 plus ₹30,000 from one landlord in a month now gives ₹7,000 TDS instead of nil.
+- **Thresholds per PAN:** yearly and monthly totals, duplicate checks and certificate limits are tracked per payee PAN, so one contractor booked under two vendor codes is one deductee.
+- **Financial year reset:** yearly totals restart on 1 April when a register spans two financial years (previously February bills counted towards the next year).
+- A `Particulars` column (Tally's default) is read as the vendor name, and an unreadable register now gives a clear message instead of an internal error.
+- New random stress datasets (`tests/stress_generator.py`) with an independent law calculator: five deductors of about 140 bills each, a messy-format register and a 1,100-bill volume run. TDSIQ must reproduce the law column exactly and report exactly the planted law-vs-books, return and challan errors. Plus hand-worked law probes. 12 new tests (56 in all).
+
 ## 0.1.2 — TDS console and vendor master templates
 - New `templates/tds_console_template.xlsx` (statement status, deductee details, challan details) and `templates/vendor_master_template.xlsx`, each with Instructions, dropdowns and a worked example. The three template examples reconcile to "All three agree" together. Guide in `docs/tds-templates.md`; all three templates download from the app's sidebar.
 - Vendor master: lower deduction certificate (number, rate, limit, validity) and transporter declaration now read from their own columns as well as from free text. New optional **TDS Nature** column fixes how a vendor's bills are classified (after the ledger master, before keywords).

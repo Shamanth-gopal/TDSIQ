@@ -78,7 +78,8 @@ def run(books_path, console_path=None, vendor_master_path=None, ledger_master_pa
         ledger, rep = read_ledger_master(ledger_master_path)
         ingest.append(rep)
     if books.empty:
-        raise ValueError("; ".join(rep.issues for rep in ingest if rep.issues) or "No bills read from the purchase register")
+        problems = [str(i) for rep in ingest for i in (rep.issues if isinstance(rep.issues, list) else [rep.issues]) if i]
+        raise ValueError("; ".join(problems) or "No bills read from the purchase register")
 
     d = compute_law(books, vendors, ledger, org)
     d["quarter"] = d["posting_date"].map(quarter_of)

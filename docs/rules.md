@@ -1,6 +1,6 @@
 # TDSIQ rulebook
 
-Rule version **2026.12-r1**. Every exception in the output carries one of the codes on this page, so any decision can be traced back to a rule.
+Rule version **2026.12-r2**. Every exception in the output carries one of the codes on this page, so any decision can be traced back to a rule.
 
 > Screening rules, not legal advice. Check them against the Income-tax Act, 2025, the rules and the notifications in force for the period before relying on them. Payment codes follow published rate charts; confirm them against the notified codes.
 
@@ -26,7 +26,7 @@ TDSIQ runs four layers. Each one compares against the right source, and each pro
 
 ## 2. Layer 1 — TDS as per law
 
-Bills are processed in posting-date order. The posting date is the date of credit. Every yearly total starts at zero on 1 April. The TDS base is the taxable value, excluding GST shown separately. TDS is rounded to the nearest rupee per bill, half up.
+Bills are processed in posting-date order. The posting date is the date of credit. Thresholds are tested **per payee (PAN)**: one PAN booked under several vendor codes is one deductee; a vendor without a valid PAN is tracked by its vendor code. Every yearly total starts at zero on 1 April, also when the register spans two financial years. The TDS base is the taxable value, excluding GST shown separately. TDS is rounded to the nearest rupee per bill, half up.
 
 ### Section
 
@@ -67,6 +67,7 @@ The entity type comes from the 4th character of the PAN: `P` (individual) and `H
 
 | Rule | Treatment |
 |---|---|
+| **Rent per month** | The ₹50,000 rent limit is tested on the payee's total rent for the month, not bill by bill. The bill that takes the month above ₹50,000 also carries the month's earlier untaxed rent bills; later bills that month are taxed in full. |
 | **Catch-up** | When a yearly threshold is first crossed, the TDS base on the crossing bill is that bill plus every earlier untaxed bill to the same vendor in the year. This is tested on every bill, including a bill that is above the single-bill limit on its own. After crossing, every bill is taxed in full. |
 | **194Q** | On the crossing bill, the base is only the amount above ₹50 lakh. |
 | **Lower deduction certificate** | The certificate rate applies within its validity and up to its limit. A bill that crosses the limit is split: certificate rate up to the limit, normal rate on the rest. The normal rate applies after that. |
